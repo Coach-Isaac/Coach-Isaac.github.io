@@ -8,7 +8,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { coaches, BOOKING_URL } from '../src/data/coaches.js'
 import { LOCALES, DEFAULT_LOCALE, localePath } from '../src/locale-paths.js'
-import { SITE, PAGES, pageFiles } from './site-pages.js'
+import { SITE, PAGES, OG_IMAGE, pageFiles } from './site-pages.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 // DIST_DIR lets a check build go elsewhere without touching the preview's dist/.
@@ -165,6 +165,12 @@ function setMeta(html, attr, name, value) {
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
 if (template.includes('rel="canonical"')) throw new Error('page-meta: index.html already has a canonical link')
 
+// index.html names the zh-TW share image; each language gets its own file with the same ?v=.
+const defaultImage = `/${OG_IMAGE[DEFAULT_LOCALE]}?`
+const templateImage = template.match(/<meta property="og:image" content="([^"]*)"/)?.[1] ?? ''
+if (!templateImage.includes(defaultImage)) throw new Error(`page-meta: index.html og:image is not ${OG_IMAGE[DEFAULT_LOCALE]}?v=…`)
+const shareImage = (locale) => templateImage.replace(defaultImage, `/${OG_IMAGE[locale]}?`)
+
 for (const { page, locale, file, alias } of pageFiles()) {
   const head = headFor(page, locale)
   const pageUrl = url(page.path, locale)
@@ -176,6 +182,8 @@ for (const { page, locale, file, alias } of pageFiles()) {
   html = setMeta(html, 'property', 'og:title', head.ogTitle ?? head.title)
   html = setMeta(html, 'property', 'og:description', head.ogDescription ?? head.description)
   html = setMeta(html, 'property', 'og:url', pageUrl)
+  html = setMeta(html, 'property', 'og:image', shareImage(locale))
+  html = setMeta(html, 'name', 'twitter:image', shareImage(locale))
   html = setMeta(html, 'property', 'og:image:alt', text(locale, 'site.og_image_alt'))
   html = setMeta(html, 'name', 'twitter:title', head.ogTitle ?? head.title)
   html = setMeta(html, 'name', 'twitter:description', head.ogDescription ?? head.description)

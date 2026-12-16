@@ -6,6 +6,10 @@ import { LOCALES, LOCALE_PREFIX } from '../src/locale-paths.js'
 
 export const SITE = 'https://coach-isaac.github.io'
 
+// Share image per language, in public/ (sources: docs/og-card*.html). index.html names the zh-TW one;
+// its ?v= is reused for all three, so raise it there when any of them changes.
+export const OG_IMAGE = { 'zh-TW': 'og-image.png', 'zh-CN': 'og-image-zh-CN.png', en: 'og-image-en.png' }
+
 export const PAGES = [
   { path: '/', file: 'index.html', kind: 'home' },
   // GitHub does not document whether coaches.html or the coaches/ folder wins for /coaches; both exist.

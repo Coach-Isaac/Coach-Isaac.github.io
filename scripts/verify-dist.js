@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { BOOKING_URL } from '../src/data/coaches.js'
 import { LOCALES, DEFAULT_LOCALE, localePath } from '../src/locale-paths.js'
-import { SITE, pageFiles } from './site-pages.js'
+import { SITE, OG_IMAGE, pageFiles } from './site-pages.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = resolve(root, process.env.DIST_DIR || 'dist')
@@ -34,6 +34,9 @@ for (const { page, locale, file, address, alias } of pageFiles()) {
   if (count(html, /<meta name="description"/g) !== 1) fail('needs exactly one meta description')
   if (!/<h1[\s>]/.test(html)) fail('no <h1> in the pre-rendered body')
   if (html.includes('Coach Isaac')) fail('old brand name "Coach Isaac"')
+  for (const tag of ['property="og:image"', 'name="twitter:image"']) {
+    if (!html.includes(`<meta ${tag} content="${SITE}/${OG_IMAGE[locale]}?`)) fail(`${tag} is not ${OG_IMAGE[locale]}`)
+  }
 
   const canonicals = [...html.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map((m) => m[1])
   const rootHome = locale === DEFAULT_LOCALE && page.kind === 'home' && !alias
@@ -58,6 +61,10 @@ for (const { page, locale, file, address, alias } of pageFiles()) {
   // Booking links must survive untouched: the general form, and each coach's pre-filled form.
   if (!html.includes(`href="${BOOKING_URL}"`)) fail('general booking link missing')
   if (page.kind === 'coach' && !html.includes(`href="${escapeAttr(page.coach.bookingUrl)}"`)) fail('pre-filled booking link missing')
+}
+
+for (const file of Object.values(OG_IMAGE)) {
+  if (!existsSync(join(dist, file))) problems.push(`share image ${file} is missing`)
 }
 
 // Every sitemap URL must be a page the build wrote.
