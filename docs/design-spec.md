@@ -86,7 +86,7 @@
 | `public/favicon.svg` | 深色徽章、小尺寸版圖形 | 手寫 SVG |
 | `public/icon-square.svg` | 滿版海軍藍、完整版圖形 | 手寫 SVG |
 | `public/icon-192.png`、`public/apple-touch-icon.png`（180） | 由 `icon-square.svg` 轉出（`qlmanage` 512px → `sips` 縮小） | `icon-square.svg` |
-| `public/og-image.png`（1200×630） | 固定深色品牌底；`index.html` 用 `?v=20261125` | `docs/og-card.html` 在 1200×630 截圖 |
+| `public/og-image.png`、`og-image-zh-CN.png`、`og-image-en.png`（1200×630） | 分享縮圖，每種語言一張，版面相同；固定深色品牌底；三張共用 `index.html` 的 `?v=20261125` | `docs/og-card.html`、`og-card-zh-CN.html`、`og-card-en.html` 在 1200×630 截圖 |
 | Header／Footer Logo | 主題自適應 inline SVG | `src/components/BrandLogo.vue` |
 
 沒有 web manifest，所以沒有做 512px PNG 與 favicon.ico；需要時再從 `icon-square.svg` 轉出。

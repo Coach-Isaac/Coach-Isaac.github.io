@@ -77,7 +77,7 @@ Each page file gets, in its language:
 | `og:title` / `og:description` | home `site.og_title` / `site.og_description`; other pages = title / description |
 | `og:site_name`, `og:image:alt`, `twitter:*` | `site.brand`, `site.og_image_alt`, same as og |
 | `og:locale` (+ `og:locale:alternate`) | zh_TW / zh_CN / en_US |
-| `og:image` | `og-image.png?v=…` from `index.html` (raise `v` when the image changes) |
+| `og:image` / `twitter:image` | the page language's image (`OG_IMAGE` in `scripts/site-pages.js`: `og-image.png`, `og-image-zh-CN.png`, `og-image-en.png`) with the `?v=…` from `index.html` (raise `v` when any image changes) |
 
 `App.vue` sets `document.title` with the same keys while browsing, so titles do not change after the
 page loads. Strings read by page-meta must not use vue-i18n syntax except placeholders it fills and the
@@ -155,9 +155,9 @@ search engines and AI systems.
 ## 8. Build checks (`scripts/verify-dist.js`)
 
 Fails the build when any page file has: wrong `<html lang>` or `data-prerender-path`, not exactly one
-title or description, no `<h1>` in the body, "Coach Isaac", a wrong or missing canonical, a missing
+title or description, no `<h1>` in the body, "Coach Isaac", a share image in another language, a wrong or missing canonical, a missing
 hreflang link, invalid JSON-LD or missing entities, a missing general booking link, or (coach pages) a
-changed pre-filled booking link; or when a sitemap URL has no file. `prerender.js` also fails if any HTML
+changed pre-filled booking link; or when a share image file or a sitemap URL's file is missing. `prerender.js` also fails if any HTML
 file still has an empty `#app`.
 
 ## 9. Maintenance
@@ -165,8 +165,11 @@ file still has an empty `#app`.
 - **New page**: add the route in `src/router.js` (`pages`), add it to `scripts/site-pages.js` with a
   `kind`, give it a title/description case in `page-meta.js`, and texts in all three locale files.
 - **New language**: add it to `LOCALES` / `LOCALE_PREFIX` in `src/locale-paths.js`, a locale file,
-  `OG_LOCALE` and `PUNCT` in `page-meta.js`, and the language links in `NavBar.vue` / `LanguageHint.vue`.
-- **Changing the share image**: regenerate from `docs/og-card.html` and raise `?v=` in `index.html`.
+  `OG_LOCALE` and `PUNCT` in `page-meta.js`, `OG_IMAGE` in `site-pages.js` (with a share image), and the
+  language links in `NavBar.vue` / `LanguageHint.vue`.
+- **Changing the share images**: one source per language (`docs/og-card.html` zh-TW, `og-card-zh-CN.html`,
+  `og-card-en.html`, same layout: change all three). Load each with the browse tool's `load-html` at a
+  1200×630 viewport, screenshot to its `public/` file, and raise `?v=` in `index.html`.
 - **New domain**: write a migration plan first (redirects, canonical, sitemap, Search Console, hreflang).
   `SITE` lives in `scripts/site-pages.js`; `index.html` also has the URL in og tags.
 - Lab measurements (local preview, 2026-11-25): HTML per page grew from ~3.6 kB to ~20–30 kB (body
